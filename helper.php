@@ -4,9 +4,9 @@
 // =====================================================================
 
 // ---------- PENGATURAN ----------
-// false = endpoint kategori & produk tetap terbuka seperti di modul (tanpa token).
+// false = endpoint kategori & produk tetap terbuka seperti di modul (tanpa token). JANGAN dipakai di server.
 // true  = wajib login: kategori → admin, produk → admin / mahasiswa pemilik.
-define('PROTEKSI_MODUL', false);
+define('PROTEKSI_MODUL', true);
 define('KOMISI_PERSEN', 10);
 define('HARGA_PRIORITAS', 35000);
 define('MIN_RATING_PRIORITAS', 4.0);

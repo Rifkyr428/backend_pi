@@ -1,0 +1,5 @@
+midtrans.local.php
+upload/*
+!upload/kartu/
+upload/kartu/*
+!upload/kartu/.htaccess

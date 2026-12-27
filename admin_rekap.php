@@ -3,6 +3,9 @@ header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/koneksi.php';
 require_once __DIR__ . '/laporan_data.php';
 
+// Data keuangan hanya untuk admin
+user_login(['admin']);
+
 $laporan = mahakarya_laporan_data();
 $bulan_aktif = $_GET['bulan'] ?? 'Nov';
 $selected = null;

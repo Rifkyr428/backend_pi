@@ -3,6 +3,9 @@ header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/koneksi.php';
 require_once __DIR__ . '/helper.php';
 
+// Hanya mahasiswa yang sudah login
+$u = user_login(['mahasiswa']);
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo json_encode(['success' => false, 'message' => 'Metode tidak diizinkan']);
@@ -11,12 +14,17 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $pesanan_id = intval($_POST['pesanan_id'] ?? 0);
 $catatan = trim($_POST['catatan'] ?? '');
-$status_baru = trim($_POST['status'] ?? 'terkirim');
+$status_baru = 'review'; // status ditentukan server, bukan dikirim dari browser
 
 if ($pesanan_id <= 0) {
     echo json_encode(['success' => false, 'message' => 'ID pesanan tidak valid']);
     exit;
 }
+
+// Hanya pemilik pesanan, dan hanya saat pesanan sedang dikerjakan / revisi
+$ps = db_one("SELECT id_mahasiswa, status FROM pesanan WHERE id = ?", "i", [$pesanan_id]);
+if (!$ps || (int)$ps['id_mahasiswa'] !== (int)$u['id']) gagal("Bukan pesanan Anda", 403);
+if (!in_array($ps['status'], ['in_progress', 'revision'])) gagal("Pesanan ini belum bisa dikirimi hasil", 403);
 
 if (!isset($_FILES['file_hasil']) || $_FILES['file_hasil']['error'] !== UPLOAD_ERR_OK) {
     echo json_encode(['success' => false, 'message' => 'File hasil pekerjaan wajib dipilih']);
