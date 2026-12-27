@@ -1,11 +1,16 @@
 <?php
-// POST multipart (token) {id, status, file_hasil(file, opsional)}
+// POST {id, status, catatan(opsional), file_hasil[] (wajib saat mahasiswa mengirim hasil)}
 // Alur status:
 //   mahasiswa: waiting → in_progress | cancelled · in_progress → review · revision → review
 //   umkm     : pending → cancelled · review → completed | revision   (pending → waiting hanya lewat pembayaran Midtrans)
 //   admin    : bebas
 include 'koneksi.php';
 $u = user_login();
+
+// Jika kiriman melebihi post_max_size, PHP mengosongkan seluruh isinya
+if (empty($_POST) && empty($_FILES) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 8 * 1048576) {
+    gagal("File terlalu besar untuk server (cek post_max_size di php.ini)", 413);
+}
 wajib(['id', 'status']);
 
 $id = (int)input('id'); $baru = input('status');
@@ -31,9 +36,21 @@ if ($baru === 'revision') {
     if ($ps['revisi_terpakai'] >= $ps['maks_revisi']) gagal("Batas revisi sudah habis");
     $tambahan .= ", revisi_terpakai = revisi_terpakai + 1";
 }
-if ($baru === 'review' && ($f = simpan_upload('file_hasil', 'upload/hasil/', ['jpg','jpeg','png','gif','webp','pdf','zip']))) {
-    hapus_file($ps['file_hasil']);
-    $tambahan .= ", file_hasil = ?"; $types .= "s"; $par[] = $f;
+if ($baru === 'review') {
+    $f = simpan_upload_banyak('file_hasil', 'upload/hasil/',
+        ['jpg','jpeg','png','gif','webp','pdf','zip','rar','docx','mp4'], 1, 20 * 1048576);
+    if (!$f && $u['role'] === 'mahasiswa') gagal("Lampirkan file hasil pekerjaan");
+    if ($f) {
+        // Kiriman baru (misalnya setelah revisi) menggantikan hasil lama
+        foreach (db_all("SELECT path FROM pesanan_file WHERE id_pesanan = ? AND jenis = 'hasil'", "i", [$id]) as $lama) hapus_file($lama['path']);
+        db_exec("DELETE FROM pesanan_file WHERE id_pesanan = ? AND jenis = 'hasil'", "i", [$id]);
+        hapus_file($ps['file_hasil']);
+        db_exec("INSERT INTO pesanan_file (id_pesanan, id_pengunggah, jenis, nama_asli, path, ukuran) VALUES (?, ?, 'hasil', ?, ?, ?)",
+            "iissi", [$id, $u['id'], $f[0]['nama'], $f[0]['path'], $f[0]['ukuran']]);
+        $catatan = trim((string)input('catatan', ''));
+        $tambahan .= ", file_hasil = ?, catatan_hasil = ?"; $types .= "ss";
+        $par[] = $f[0]['path']; $par[] = $catatan === '' ? null : $catatan;
+    }
 }
 $types .= "i"; $par[] = $id;
 db_exec("UPDATE pesanan SET status = ? $tambahan WHERE id = ?", $types, $par);
