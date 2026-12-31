@@ -56,5 +56,12 @@ if ($u['role'] === 'mahasiswa') {
     }
 }
 
+// Foto toko (khusus UMKM)
+if ($u['role'] === 'umkm' && ($toko = simpan_upload('foto_toko', 'upload/toko/', ['jpg', 'jpeg', 'png', 'webp']))) {
+    $lama = db_one("SELECT foto_toko FROM umkm WHERE id_user = ?", "i", [$u['id']]);
+    hapus_file($lama['foto_toko'] ?? null);
+    db_exec("UPDATE umkm SET foto_toko = ? WHERE id_user = ?", "si", [$toko, $u['id']]);
+}
+
 respon(["status" => "updated", "user" => profil_lengkap($u['id'])]);
 ?>

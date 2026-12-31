@@ -27,5 +27,6 @@ $file  = db_all("SELECT id, jenis, nama_asli, ukuran, created_at FROM pesanan_fi
 $bayar = db_all("SELECT order_id, status, payment_type, gross_amount, dibayar_at, created_at
                  FROM pembayaran WHERE id_pesanan = ? ORDER BY id DESC", "i", [$ps['id']]);
 
-respon(["pesanan" => $ps, "file" => $file, "pembayaran" => $bayar]);
+$ulasan = db_one("SELECT rating, komentar FROM ulasan WHERE id_pesanan = ?", "i", [$ps['id']]);
+respon(["ulasan" => $ulasan, "pesanan" => $ps, "file" => $file, "pembayaran" => $bayar]);
 ?>

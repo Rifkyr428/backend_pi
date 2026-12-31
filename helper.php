@@ -127,7 +127,7 @@ function profil_lengkap($id) {
     $u = db_one("SELECT id, role, nama, username, email, telepon, foto, created_at FROM users WHERE id = ?", "i", [$id]);
     if (!$u) return null;
     if ($u['role'] === 'umkm') {
-        $x = db_one("SELECT nama_umkm FROM umkm WHERE id_user = ?", "i", [$id]);
+        $x = db_one("SELECT nama_umkm, foto_toko FROM umkm WHERE id_user = ?", "i", [$id]);
         $u = array_merge($u, $x ?: ["nama_umkm" => null]);
     } elseif ($u['role'] === 'mahasiswa') {
         $x = db_one("SELECT universitas, jurusan_semester, whatsapp, foto_kartu, bio, status_verifikasi,
