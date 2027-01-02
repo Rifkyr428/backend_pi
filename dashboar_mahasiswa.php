@@ -5,8 +5,8 @@ $u = user_login(['mahasiswa']);
 
 $ring = db_one("
   SELECT
-   (SELECT COALESCE(SUM(t.bersih),0) FROM transaksi t JOIN pesanan ps ON ps.id = t.id_pesanan
-      WHERE ps.id_mahasiswa = ? AND t.status = 'cair') AS pendapatan_bersih,
+   (SELECT COALESCE(SUM((total - biaya_layanan) - ROUND((total - biaya_layanan) * " . (int)KOMISI_PERSEN . " / 100)),0) FROM pesanan
+      WHERE id_mahasiswa = ? AND status = 'completed') AS pendapatan_bersih,
    (SELECT COUNT(*) FROM pesanan WHERE id_mahasiswa = ? AND status IN ('waiting','in_progress','review','revision')) AS pesanan_aktif,
    (SELECT COUNT(*) FROM pesanan WHERE id_mahasiswa = ? AND status = 'in_progress') AS sedang_berjalan,
    (SELECT COUNT(*) FROM pesanan WHERE id_mahasiswa = ? AND status = 'completed') AS pesanan_selesai,
