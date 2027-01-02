@@ -1,11 +1,11 @@
 <?php
 // GET (publik) ?id=<id mahasiswa> → profil mahasiswa penyedia jasa: data diri, statistik, jasa, portofolio, ulasan.
-// Email & nomor telepon SENGAJA tidak ditampilkan: komunikasi lewat chat Mahakarya agar transaksi tetap di platform.
+// Yang ditampilkan hanya kontak publik pilihan mahasiswa (WhatsApp / email publik), bukan email login atau nomor akun.
 include 'koneksi.php';
 wajib(['id']);
 $id = (int)input('id');
 
-$m = db_one("SELECT u.id, u.nama, u.foto, u.created_at, m.universitas, m.jurusan_semester, m.bio, m.status_verifikasi
+$m = db_one("SELECT u.id, u.nama, u.foto, u.created_at, m.universitas, m.jurusan_semester, m.bio, m.status_verifikasi, m.whatsapp, m.email_publik
              FROM users u JOIN mahasiswa m ON m.id_user = u.id
              WHERE u.id = ? AND u.role = 'mahasiswa' AND u.status = 'aktif'", "i", [$id]);
 if (!$m) gagal("Profil mahasiswa tidak ditemukan", 404);
